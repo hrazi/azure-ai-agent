@@ -1,20 +1,19 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from src.api.models import ChatRequest, ChatResponse, HealthResponse
 from src.agent.openai_client import create_client, chat
 from src.config import get_settings, Settings
 from src.api.auth import verify_api_key
+import os
 
 router = APIRouter()
 
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "static")
 
-@router.get("/")
+
+@router.get("/", include_in_schema=False)
 def root():
-    return {
-        "name": "Azure AI Agent API",
-        "version": "1.0.0",
-        "docs": "/docs",
-        "endpoints": {"health": "/health", "chat": "/chat"},
-    }
+    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
 
 
 @router.get("/health", response_model=HealthResponse)
