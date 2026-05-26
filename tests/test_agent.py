@@ -28,7 +28,9 @@ def test_create_client(mock_azure):
 def test_chat(mock_azure_cls):
     mock_client = MagicMock()
     mock_choice = MagicMock()
+    mock_choice.finish_reason = "stop"
     mock_choice.message.content = "test reply"
+    mock_choice.message.tool_calls = None
     mock_client.chat.completions.create.return_value.choices = [mock_choice]
 
     result = chat(mock_client, "gpt-4o", [{"role": "user", "content": "hi"}])
