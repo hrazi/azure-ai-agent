@@ -1,5 +1,6 @@
 import json
-from openai import AzureOpenAI
+import time
+from openai import AzureOpenAI, RateLimitError
 from src.config import Settings
 from src.agent.web_fetch import fetch_webpage
 
@@ -49,11 +50,19 @@ def chat(client: AzureOpenAI, deployment: str, messages: list[dict], max_tool_ro
         messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
 
     for _ in range(max_tool_rounds):
-        response = client.chat.completions.create(
-            model=deployment,
-            messages=messages,
-            tools=TOOLS,
-        )
+        for attempt in range(3):
+            try:
+                response = client.chat.completions.create(
+                    model=deployment,
+                    messages=messages,
+                    tools=TOOLS,
+                )
+                break
+            except RateLimitError:
+                if attempt < 2:
+                    time.sleep(2 ** attempt)
+                else:
+                    raise
         choice = response.choices[0]
 
         if choice.finish_reason == "tool_calls" and choice.message.tool_calls:
