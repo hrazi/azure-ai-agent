@@ -7,6 +7,16 @@ from src.api.auth import verify_api_key
 router = APIRouter()
 
 
+@router.get("/")
+def root():
+    return {
+        "name": "Azure AI Agent API",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "endpoints": {"health": "/health", "chat": "/chat"},
+    }
+
+
 @router.get("/health", response_model=HealthResponse)
 def health():
     return HealthResponse()
